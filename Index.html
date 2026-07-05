@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Bingão 2026 - Danilo Souza Almeida</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Righteous&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at top, #1a0f3c 0%, #0a0518 100%);
+            color: #f3f4f6;
+        }
+        .brand-title {
+            font-family: 'Righteous', cursive;
+            text-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+        }
+        .glow-gold {
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+        }
+        .glow-green {
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
+        }
+        .glow-orange {
+            box-shadow: 0 0 12px rgba(249, 115, 22, 0.4);
+        }
+        /* Estilização da barra de rolagem horizontal */
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0f0926;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #f59e0b;
+            border-radius: 2px;
+        }
+        /* Efeito de pulso para cartelas quase vencendo */
+        @keyframes pulse-orange {
+            0%, 100% { border-color: rgba(249, 115, 22, 0.4); box-shadow: 0 0 8px rgba(249, 115, 22, 0.2); }
+            50% { border-color: rgba(249, 115, 22, 1); box-shadow: 0 0 18px rgba(249, 115, 22, 0.5); }
+        }
+        .pulse-card-almost {
+            animation: pulse-orange 2s infinite;
+        }
+        
+        /* Estilo especial para Tela Cheia Virtual (contorna os bloqueios do navegador/iframe) */
+        .virtual-fullscreen {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            z-index: 9999 !important;
+            overflow-y: auto !important;
+            background: radial-gradient(circle at top, #1a0f3c 0%, #0a0518 100%) !important;
+            padding: 12px !important;
+        }
+        /* Suporte para grade customizada de 15 colunas na versão desktop */
+        @media (min-width: 768px) {
+            .md\:grid-cols-15 {
+                grid-template-columns: repeat(15, minmax(0, 1fr));
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-6">
+
+    <!-- Canvas para os Confetes de Vitória -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
+
+    <!-- CONTAINER PRINCIPAL DO APP (Para controle da Tela Cheia Virtual) -->
+    <div id="app-container" class="transition-all duration-200">
+        <!-- Cabeçalho Principal (Rolável, não-fixo) -->
+        <header class="bg-slate-950/90 border-b border-amber-500/20 px-4 py-2.5 shadow-md rounded-xl mb-4">
+            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+                <div class="flex items-center gap-2.5">
+                    <!-- Globo de Bingo Decorativo Compacto -->
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-r from-yellow-400 to-amber-600 flex items-center justify-center shadow text-slate-950 font-black text-lg brand-title animate-bounce">
+                        18º
+                    </div>
+                    <div>
+                        <h1 class="brand-title text-xl sm:text-2xl bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-500 bg-clip-text text-transparent">
+                            BINGÃO DE PRÊMIOS 2026
+                        </h1>
+                        <p class="text-[10px] text-amber-400/80 tracking-widest uppercase font-semibold">Parque de Exposições • João Pinheiro - MG</p>
+                    </div>
+                </div>
+
+                <!-- Identificação Danilo e Controles Globais -->
+                <div class="flex items-center gap-2">
+                    <!-- Botão de Tela Cheia Híbrido -->
+                    <button onclick="toggleFullScreen()" class="bg-slate-900 hover:bg-slate-800 text-amber-400 border border-amber-500/30 rounded-lg px-3 py-1 flex items-center gap-1.5 text-xs font-bold transition shadow-md">
+                        <span id="fullscreen-btn-icon">📺</span> <span id="fullscreen-btn-text">Tela Cheia</span>
+                    </button>
+
+                    <div class="bg-gradient-to-r from-amber-500/10 to-yellow-500/10 border border-amber-500/30 rounded-lg px-3 py-1 flex items-center gap-2">
+                        <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                        <div class="text-left">
+                            <div class="text-[9px] text-gray-400 leading-none">Gestor de Painel</div>
+                            <div class="font-bold text-xs text-yellow-300 leading-tight">Danilo Souza Almeida</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto px-1">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                
+                <!-- PAINEL PRINCIPAL DE SELEÇÃO E 75 NÚMEROS -->
+                <div class="lg:col-span-2 space-y-4">
+                    
+                    <!-- Seleção Ativa de Batida (Mais compacto) -->
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 sm:p-4 shadow-lg">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5 mb-2.5">
+                            <div>
+                                <h2 class="text-base font-bold text-gray-100 flex items-center gap-1.5">
+                                    <span class="text-amber-500 text-sm">🎯</span> Batida Ativa
+                                </h2>
+                                <p class="text-[10px] text-gray-400">Cada rodada guarda sua marcação própria!</p>
+                            </div>
+                            
+                            <div>
+                                <button onclick="confirmClearCurrentRound()" class="px-3 py-1 bg-rose-600/10 hover:bg-rose-600/30 text-rose-300 border border-rose-500/20 rounded-lg text-[11px] font-semibold transition flex items-center gap-1">
+                                    🔄 Limpar Batida Atual
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Botões das 5 Batidas Compactos -->
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5" id="round-tabs-container">
+                            <!-- Gerado dinamicamente -->
+                        </div>
+                    </div>
+
+                    <!-- Painel Direto com os 75 Números -->
+                    <div class="bg-slate-900/40 border border-slate-800/60 rounded-2xl p-3 sm:p-4 backdrop-blur shadow-lg">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h3 class="font-bold text-gray-100 text-sm flex items-center gap-1.5">
+                                    <span class="text-amber-400">🔢</span> Quadro de Sorteio
+                                </h3>
+                                <p class="text-[10px] text-gray-400">Toque diretamente nos números cantados.</p>
+                            </div>
+                            <span class="text-xs bg-slate-800 text-slate-300 px-3 py-1 rounded-full font-bold shadow" id="drawn-count-badge">
+                                Marcados: 0 / 75
+                            </span>
+                        </div>
+
+                        <!-- Grade direta com as Letras (Espaçamentos reduzidos) -->
+                        <div class="space-y-2">
+                            <!-- Linha B -->
+                            <div class="flex flex-col sm:flex-row gap-2 items-stretch bg-slate-950/40 p-1.5 rounded-xl border border-slate-900/60">
+                                <div class="w-full sm:w-10 bg-blue-600/10 text-blue-400 border border-blue-500/10 rounded-lg flex items-center justify-center font-black text-lg py-1 sm:py-0">
+                                    B
+                                </div>
+                                <div class="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-15 gap-1 flex-1" id="grid-row-B"></div>
+                            </div>
+
+                            <!-- Linha I -->
+                            <div class="flex flex-col sm:flex-row gap-2 items-stretch bg-slate-950/40 p-1.5 rounded-xl border border-slate-900/60">
+                                <div class="w-full sm:w-10 bg-purple-600/10 text-purple-400 border border-purple-500/10 rounded-lg flex items-center justify-center font-black text-lg py-1 sm:py-0">
+                                    I
+                                </div>
+                                <div class="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-15 gap-1 flex-1" id="grid-row-I"></div>
+                            </div>
+
+                            <!-- Linha N -->
+                            <div class="flex flex-col sm:flex-row gap-2 items-stretch bg-slate-950/40 p-1.5 rounded-xl border border-slate-900/60">
+                                <div class="w-full sm:w-10 bg-amber-600/10 text-amber-400 border border-amber-500/10 rounded-lg flex items-center justify-center font-black text-lg py-1 sm:py-0">
+                                    N
+                                </div>
+                                <div class="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-15 gap-1 flex-1" id="grid-row-N"></div>
+                            </div>
+
+                            <!-- Linha G -->
+                            <div class="flex flex-col sm:flex-row gap-2 items-stretch bg-slate-950/40 p-1.5 rounded-xl border border-slate-900/60">
+                                <div class="w-full sm:w-10 bg-emerald-600/10 text-emerald-400 border border-emerald-500/10 rounded-lg flex items-center justify-center font-black text-lg py-1 sm:py-0">
+                                    G
+                                </div>
+                                <div class="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-15 gap-1 flex-1" id="grid-row-G"></div>
+                            </div>
+
+                            <!-- Linha O -->
+                            <div class="flex flex-col sm:flex-row gap-2 items-stretch bg-slate-950/40 p-1.5 rounded-xl border border-slate-900/60">
+                                <div class="w-full sm:w-10 bg-rose-600/10 text-rose-400 border border-rose-500/10 rounded-lg flex items-center justify-center font-black text-lg py-1 sm:py-0">
+                                    O
+                                </div>
+                                <div class="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-15 gap-1 flex-1" id="grid-row-O"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Painel de Histórico Simplificado e Compacto -->
+                    <div class="bg-slate-900/50 border border-slate-800/80 rounded-xl p-3 shadow-lg grid grid-cols-1 md:grid-cols-4 gap-3 items-center">
+                        <div class="md:col-span-1 border-r border-slate-800/60 pr-3 flex flex-col items-center md:items-start text-center md:text-left">
+                            <span class="text-[9px] text-gray-400 uppercase tracking-wider font-semibold">Último</span>
+                            <div id="latest-ball" class="mt-1 w-11 h-11 rounded-full bg-gradient-to-r from-yellow-400 via-amber-500 to-yellow-600 text-slate-950 font-black text-lg flex items-center justify-center shadow">
+                                --
+                            </div>
+                        </div>
+                        <div class="md:col-span-3 flex flex-col gap-1.5">
+                            <div class="flex justify-between items-center">
+                                <span class="text-[10px] text-gray-450 font-bold uppercase tracking-wide">Ordem de Chamadas</span>
+                                <button onclick="undoLastDraw()" class="text-[10px] text-amber-500 hover:underline">↩ Desfazer</button>
+                            </div>
+                            <div id="drawn-history-container" class="flex gap-1.5 overflow-x-auto pb-1.5 custom-scrollbar min-h-[36px]">
+                                <div class="text-xs text-gray-500 italic flex items-center">Nenhum número marcado nesta rodada...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- COLUNA DA DIREITA: SUAS CARTELAS E CONFERÊNCIA -->
+                <div class="space-y-4">
+                    
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-base font-bold text-gray-100 flex items-center gap-1.5">
+                            <span class="text-amber-500">🎟️</span> Cartelas Ativas
+                        </h2>
+                        <button onclick="openAddCardModal()" class="bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 text-[10px] font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-0.5 transition shadow">
+                            ➕ Nova Cartela
+                        </button>
+                    </div>
+
+                    <!-- Lista de Cartelas Ativas (Configurado em Grid de 2 Colunas para ficar mais compacto) -->
+                    <div id="cards-container" class="grid grid-cols-2 gap-2">
+                        <!-- Gerado de forma dinâmica -->
+                    </div>
+
+                    <!-- Conferidor de Rodadas (Status Geral por Batida) -->
+                    <div class="bg-slate-900/80 border border-amber-500/10 rounded-xl p-3.5 shadow-lg">
+                        <h3 class="font-bold text-gray-200 text-xs mb-2 flex items-center gap-1.5">
+                            <span>🏆</span> Conferência Rápida das Batidas
+                        </h3>
+                        <p class="text-[9px] text-gray-400 mb-2.5">Confira o status de todas as cinco batidas do dia.</p>
+                        <div class="space-y-1.5" id="batidas-summary">
+                            <!-- Gerado de forma dinâmica -->
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL DE CONFIRMAÇÃO CUSTOMIZADO (LIVRE DE CONFIRM NATIVO) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 hidden animate-in fade-in duration-200">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-xs w-full p-4 shadow-2xl text-center">
+            <div class="text-amber-500 text-2xl mb-2">⚠️</div>
+            <p id="confirm-message" class="text-xs text-gray-200 mb-4 font-semibold"></p>
+            <div class="flex gap-2">
+                <button onclick="cancelConfirm()" class="w-1/2 bg-slate-800 hover:bg-slate-700 text-gray-300 font-bold py-1.5 rounded-lg transition text-xs">Cancelar</button>
+                <button id="confirm-ok-btn" class="w-1/2 bg-rose-600 hover:bg-rose-700 text-white font-bold py-1.5 rounded-lg transition text-xs shadow-md">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PARA ADICIONAR NOVA CARTELA -->
+    <div id="add-card-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950/50">
+                <div>
+                    <h3 class="font-bold text-sm text-yellow-400">Adicionar Nova Cartela</h3>
+                    <p class="text-[10px] text-gray-400">Insira a grade numérica correspondente.</p>
+                </div>
+                <button onclick="closeAddCardModal()" class="text-gray-400 hover:text-white text-lg p-1">&times;</button>
+            </div>
+
+            <div class="p-4 space-y-3">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[9px] text-gray-400 mb-0.5">Dono</label>
+                        <input type="text" id="modal-card-owner" value="Danilo Souza Almeida" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-gray-200 outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-[9px] text-gray-400 mb-0.5">Nº Cartela</label>
+                        <input type="text" id="modal-card-id" placeholder="Ex: 000644" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-gray-200 outline-none focus:border-amber-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] text-amber-400 font-bold mb-1.5">Preencha os números (4x5):</label>
+                    <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                        <div class="grid grid-cols-5 text-center text-[10px] font-extrabold text-gray-400 mb-1">
+                            <div>B</div>
+                            <div>I</div>
+                            <div>N</div>
+                            <div>G</div>
+                            <div>O</div>
+                        </div>
+                        <div class="space-y-1">
+                            <!-- Linha 1 -->
+                            <div class="grid grid-cols-5 gap-1">
+                                <input type="number" min="1" max="15" placeholder="B1" class="modal-grid-input w-full bg-slate-900 border border-slate-750 rounded py-1 text-center text-xs font-bold text-blue-400 outline-none focus:border-blue-500">
+                                <input type="number" min="16" max="30" placeholder="I1" class="modal-grid-input w-full bg-slate-900 border border-slate-750 rounded py-1 text-center text-xs font-bold text-purple-400 outline-none focus:border-purple-500">
+                                <input type="number" min="31" max="45" placeholder="N1" class="modal-grid-input w-full bg-slate-900 border border-slate-750 rounded py-1 text-center text-xs font-bold text-amber-400 outline-none focus:border-amber-500">
+                                <input type="number" min="46" max="60" placeholder="G1" class="modal-grid-input w-full bg-slate-900 border border-slate-750 rounded py-1 text-center text-xs font-bold text-emerald-400 outline-none focus:border-emerald-500">
+                                <input type="number" min="61" max="75" placeholder="O1" class="modal-grid-input w-full bg-slate-900 border border-slate-750 rounded py-1 text-center text-xs font-bold text-rose-400 outline-none focus:border-rose-500">
+                            </div>
+                            <!-- Linha 2 -->
+                            <div class="grid grid-cols-5 gap-1">
+                                <input type="number" min="1" max="15" placeholder="B2" class="modal-grid-input w-full bg-slate-900 border border-slate-750 rounded py-1 text-center text-xs font-bold text-blue-400 outline-none focus:border-blue-500">
+                                <input type="number" min="16" max="30" placeholder="I2" class="modal-grid-input w-full bg-slate-900 border border-slate-750 rounded py-1 text-center text-xs font-bold text-purple-400 outline-none focus:border-purple-500">
+                                <input type="number" min="31" max="45" placeholder="N2" class="modal-grid-input w-full bg-slate-900 border border-slate-750 rounded py-1 text-center text-xs font-bold text-amber-400 outline-none focus:border-amber-500">
+                                <input type="number" min="46" max="60" placeholder="G2" class="modal-grid-input w-full bg-slate-900 border border-slate-750 rounded py-1 text-center text-xs font-bold text-emerald-400 outline-none focus:border-emerald-500">
+                                <input type="number" min="61" max="75" placeholder="O2" class="modal-grid-input w-full bg-slate-900 border border-slate-750 rounded py-1 text-center text-xs font-bold text-rose-400 outline-none focus:border-rose-500">
+                            </div>
+                            <!-- Linha 3 -->
+                            <div class="grid grid-cols-5 gap-1">
+                                <input type="number" min="1" max="15" placeholder="B3" class="modal-grid-input w-full bg-slate-900 border border-slate-750 rounded py-1 text-center text-xs font-bold text-blue-400 outline-none focus:border-blue-500">
+                                <input type="number" min="16" max="30" placeholder="I3" class="modal-grid-input w-full bg-slate-900 border border-slate-750 rounded py-1 text-center text-xs font-bold text-purple-400 outline-none focus:border-purple-500">
+                                <input type="number" min="31" max="45" placeholder="N3" class="modal-grid-input w-full bg-slate-900 border border-slate-750 rounded py-1 text-center text-xs font-bold text-amber-400 outline-none focus:border-amber-500">
+                                <input type="number" min="46" max="60" placeholder="G3" class="modal-grid-input w-full bg-slate-900 border border-slate-750 rounded py-1 text-center text-xs font-bold text-emerald-400 outline-none focus:border-emerald-500">
+                                <input type="number" min="61" max="75" placeholder="O3" class="modal-grid-input w-full bg-slate-900 border border-slate-750 rounded py-1 text-center text-xs font-bold text-rose-400 outline-none focus:border-rose-500">
+                            </div>
+                            <!-- Linha 4 -->
+                            <div class="grid grid-cols-5 gap-1">
+                                <input type="number" min="1" max="15" placeholder="B4" class="modal-grid-input w-full bg-slate-900 border border-slate-750 rounded py-1 text-center text-xs font-bold text-blue-400 outline-none focus:border-blue-500">
+                                <input type="number" min="16" max="30" placeholder="I4" class="modal-grid-input w-full bg-slate-900 border border-slate-750 rounded py-1 text-center text-xs font-bold text-purple-400 outline-none focus:border-purple-500">
+                                <input type="number" min="31" max="45" placeholder="N4" class="modal-grid-input w-full bg-slate-900 border border-slate-750 rounded py-1 text-center text-xs font-bold text-amber-400 outline-none focus:border-amber-500">
+                                <input type="number" min="46" max="60" placeholder="G4" class="modal-grid-input w-full bg-slate-900 border border-slate-750 rounded py-1 text-center text-xs font-bold text-emerald-400 outline-none focus:border-emerald-500">
+                                <input type="number" min="61" max="75" placeholder="O4" class="modal-grid-input w-full bg-slate-900 border border-slate-750 rounded py-1 text-center text-xs font-bold text-rose-400 outline-none focus:border-rose-500">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Erro -->
+                <div id="modal-validation-error" class="hidden text-rose-400 text-[10px] font-bold text-center bg-rose-500/10 py-1 rounded-lg border border-rose-500/20">
+                    Preencha todos os 20 números corretamente nos intervalos do bingo!
+                </div>
+            </div>
+
+            <div class="p-3 border-t border-slate-800 bg-slate-950/50 flex gap-2">
+                <button onclick="closeAddCardModal()" class="w-1/2 bg-slate-800 hover:bg-slate-700 text-gray-300 font-bold py-2 rounded-lg transition text-xs">Cancelar</button>
+                <button onclick="saveNewCard()" class="w-1/2 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-bold py-2 rounded-lg transition text-xs shadow-lg">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script principal de lógica -->
+    <script>
+        const BATIDAS = [
+            { id: 1, label: '1ª Batida', prize: 'R$ 10.000' },
+            { id: 2, label: '2ª Batida', prize: 'R$ 10.000' },
+            { id: 3, label: '3ª Batida', prize: 'R$ 10.000' },
+            { id: 4, label: '4ª Batida', prize: 'R$ 20.000' },
+            { id: 5, label: '5ª Batida', prize: 'R$ 50.000' }
+        ];
+
+        let activeRoundId = 1;
+        let drawnByRound = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+
+        // Cartelas Carregadas de Danilo, Marcos e Armando
+        let cards = [
+            {
+                id: '000643',
+                owner: 'Danilo Souza Almeida',
+                isDefault: true,
+                grid: [
+                    [2, 17, 35, 48, 66],
+                    [6, 24, 37, 53, 67],
+                    [12, 25, 40, 54, 70],
+                    [14, 27, 43, 57, 73]
+                ]
+            },
+            {
+                id: '000665',
+                owner: 'Marcos',
+                isDefault: true,
+                grid: [
+                    [3, 18, 33, 50, 63],
+                    [6, 21, 38, 54, 68],
+                    [8, 24, 39, 55, 69],
+                    [10, 30, 44, 58, 72]
+                ]
+            },
+            {
+                id: '000653',
+                owner: 'Marcos',
+                isDefault: true,
+                grid: [
+                    [1, 19, 36, 47, 61],
+                    [4, 23, 37, 53, 65],
+                    [7, 25, 39, 57, 68],
+                    [9, 27, 43, 60, 72]
+                ]
+            },
+            {
+                id: '003510',
+                owner: 'Armando',
+                isDefault: true,
+                grid: [
+                    [6, 18, 37, 51, 63],
+                    [9, 21, 38, 52, 67],
+                    [13, 25, 39, 57, 68],
+                    [15, 28, 41, 59, 74]
+                ]
+            }
+        ];
+
+        window.addEventListener('load', () => {
+            loadFromLocalStorage();
+            buildRoundTabs();
+            render75Board();
+            renderHistoryAndLatest();
+            renderCards();
+            renderBatidasSummary();
+        });
+
+        function loadFromLocalStorage() {
+            try {
+                if (typeof localStorage !== 'undefined' && localStorage !== null) {
+                    const savedDrawn = localStorage.getItem('bingo2026_drawn_v4');
+                    const savedCards = localStorage.getItem('bingo2026_cards_v4');
+                    const savedActive = localStorage.getItem('bingo2026_active_round_v4');
+
+                    if (savedDrawn) drawnByRound = JSON.parse(savedDrawn);
+                    if (savedCards) {
+                        const parsedSaved = JSON.parse(savedCards);
+                        const merged = [...cards];
+                        parsedSaved.forEach(sc => {
+                            if (!merged.some(mc => mc.id === sc.id)) {
+                                merged.push(sc);
+                            }
+                        });
+                        cards = merged;
+                    }
+                    if (savedActive) activeRoundId = parseInt(savedActive, 10);
+                }
+            } catch (e) {
+                console.warn("Aviso: localStorage indisponível.", e);
+            }
+        }
+
+        function saveToLocalStorage() {
+            try {
+                if (typeof localStorage !== 'undefined' && localStorage !== null) {
+                    localStorage.setItem('bingo2026_drawn_v4', JSON.stringify(drawnByRound));
+                    localStorage.setItem('bingo2026_cards_v4', JSON.stringify(cards));
+                    localStorage.setItem('bingo2026_active_round_v4', activeRoundId.toString());
+                }
+            } catch (e) { }
+        }
+
+        let confirmCallback = null;
+        function showCustomConfirm(msg, callback) {
+            document.getElementById('confirm-message').innerText = msg;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+            confirmCallback = callback;
+        }
+
+        function cancelConfirm() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            confirmCallback = null;
+        }
+
+        document.getElementById('confirm-ok-btn').onclick = () => {
+            if (confirmCallback) confirmCallback();
+            cancelConfirm();
+        };
+
+        // Função híbrida de tela cheia para contornar restrições de iframes
+        function toggleFullScreen() {
+            const container = document.getElementById('app-container');
+            const btnIcon = document.getElementById('fullscreen-btn-icon');
+            const btnText = document.getElementById('fullscreen-btn-text');
+            
+            // Verifica se já está no modo virtual ou real
+            const isFull = container.classList.contains('virtual-fullscreen') || !!document.fullscreenElement;
+
+            if (!isFull) {
+                // 1. Tenta ativar tela cheia real do navegador
+                if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen().catch(err => {
+                        console.log("Modo nativo bloqueado. Ativando Tela Cheia Virtual Híbrida.");
+                    });
+                }
+                
+                // 2. Ativa o modo virtual instantâneo como garantia/paralelo
+                container.classList.add('virtual-fullscreen');
+                btnIcon.innerText = '❌';
+                btnText.innerText = 'Sair Tela Cheia';
+            } else {
+                // Desativa tela cheia real
+                if (document.exitFullscreen && document.fullscreenElement) {
+                    document.exitFullscreen().catch(() => {});
+                }
+                
+                // Desativa o modo virtual
+                container.classList.remove('virtual-fullscreen');
+                btnIcon.innerText = '📺';
+                btnText.innerText = 'Tela Cheia';
+            }
+        }
+
+        function buildRoundTabs() {
+            const container = document.getElementById('round-tabs-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            BATIDAS.forEach(batida => {
+                const isSelected = batida.id === activeRoundId;
+                const activeDrawnCount = drawnByRound[batida.id]?.length || 0;
+                
+                const btn = document.createElement('button');
+                btn.className = `p-2 rounded-lg border flex flex-col items-center justify-center transition text-center ${
+                    isSelected 
+                        ? 'bg-amber-500/20 border-amber-500 glow-gold text-yellow-300' 
+                        : 'bg-slate-950/60 border-slate-800/80 text-gray-400 hover:bg-slate-800/50 hover:text-gray-200'
+                }`;
+                btn.onclick = () => switchRound(batida.id);
+
+                btn.innerHTML = `
+                    <div class="text-[9px] uppercase font-bold tracking-wider leading-none">${batida.label}</div>
+                    <div class="font-extrabold text-xs text-yellow-500 mt-0.5 leading-none">${batida.prize}</div>
+                    <div class="text-[8px] mt-1 text-slate-400 leading-none">
+                        ${activeDrawnCount} marcados
+                    </div>
+                `;
+
+                container.appendChild(btn);
+            });
+        }
+
+        function switchRound(roundId) {
+            activeRoundId = roundId;
+            saveToLocalStorage();
+            buildRoundTabs();
+            render75Board();
+            renderHistoryAndLatest();
+            renderCards();
+            renderBatidasSummary();
+        }
+
+        function confirmClearCurrentRound() {
+            showCustomConfirm(`Deseja esvaziar todas as marcações da ${activeRoundId}ª Batida?`, () => {
+                drawnByRound[activeRoundId] = [];
+                saveToLocalStorage();
+                render75Board();
+                renderHistoryAndLatest();
+                renderCards();
+                renderBatidasSummary();
+                buildRoundTabs();
+            });
+        }
+
+        function render75Board() {
+            const rows = {
+                B: { element: document.getElementById('grid-row-B'), start: 1, end: 15 },
+                I: { element: document.getElementById('grid-row-I'), start: 16, end: 30 },
+                N: { element: document.getElementById('grid-row-N'), start: 31, end: 45 },
+                G: { element: document.getElementById('grid-row-G'), start: 46, end: 60 },
+                O: { element: document.getElementById('grid-row-O'), start: 61, end: 75 }
+            };
+
+            const currentDrawn = drawnByRound[activeRoundId] || [];
+            const badge = document.getElementById('drawn-count-badge');
+            if (badge) {
+                badge.innerText = `Marcados: ${currentDrawn.length} / 75`;
+            }
+
+            for (let letter in rows) {
+                const group = rows[letter];
+                if (!group.element) continue;
+                group.element.innerHTML = '';
+
+                for (let i = group.start; i <= group.end; i++) {
+                    const isDrawn = currentDrawn.includes(i);
+                    const btn = document.createElement('button');
+                    
+                    btn.className = `h-8 sm:h-9 rounded-md font-bold text-xs sm:text-sm flex items-center justify-center transition-all duration-150 ${
+                        isDrawn 
+                            ? 'bg-gradient-to-br from-yellow-400 to-amber-600 text-slate-950 shadow scale-105 border border-yellow-300 font-extrabold' 
+                            : 'bg-slate-900/90 text-slate-400 border border-slate-800 hover:border-slate-700 hover:text-slate-100'
+                    }`;
+                    btn.innerText = i.toString().padStart(2, '0');
+                    btn.onclick = () => toggleNumber(i);
+
+                    group.element.appendChild(btn);
+                }
+            }
+        }
+
+        function toggleNumber(num) {
+            const currentDrawn = drawnByRound[activeRoundId] || [];
+            const index = currentDrawn.indexOf(num);
+
+            if (index > -1) {
+                currentDrawn.splice(index, 1);
+            } else {
+                currentDrawn.push(num);
+                playKeySound();
+            }
+
+            drawnByRound[activeRoundId] = currentDrawn;
+            saveToLocalStorage();
+            render75Board();
+            renderHistoryAndLatest();
+            renderCards();
+            renderBatidasSummary();
+            buildRoundTabs();
+
+            checkAllCardsForWin();
+        }
+
+        function undoLastDraw() {
+            const currentDrawn = drawnByRound[activeRoundId] || [];
+            if (currentDrawn.length > 0) {
+                currentDrawn.pop();
+                drawnByRound[activeRoundId] = currentDrawn;
+                saveToLocalStorage();
+                render75Board();
+                renderHistoryAndLatest();
+                renderCards();
+                renderBatidasSummary();
+                buildRoundTabs();
+            }
+        }
+
+        function renderHistoryAndLatest() {
+            const currentDrawn = drawnByRound[activeRoundId] || [];
+            const latestBall = document.getElementById('latest-ball');
+            const historyContainer = document.getElementById('drawn-history-container');
+
+            if (!latestBall || !historyContainer) return;
+
+            if (currentDrawn.length === 0) {
+                latestBall.innerText = '--';
+                historyContainer.innerHTML = '<div class="text-xs text-gray-500 italic flex items-center">Nenhum número marcado nesta rodada...</div>';
+                return;
+            }
+
+            const last = currentDrawn[currentDrawn.length - 1];
+            const letter = getBingoLetter(last);
+            latestBall.innerText = `${letter}${last}`;
+
+            historyContainer.innerHTML = '';
+            const reverseDrawn = [...currentDrawn].reverse();
+
+            reverseDrawn.forEach(num => {
+                const bLetter = getBingoLetter(num);
+                const colorClass = getLetterColorClass(bLetter);
+
+                const item = document.createElement('div');
+                item.className = `flex-shrink-0 w-9 h-9 rounded-full ${colorClass} text-slate-950 font-bold flex flex-col items-center justify-center text-[10px] shadow border border-white/10`;
+                item.innerHTML = `
+                    <span class="text-[7px] leading-none opacity-85">${bLetter}</span>
+                    <span class="leading-none mt-0.5 font-black">${num}</span>
+                `;
+                historyContainer.appendChild(item);
+            });
+        }
+
+        function getBingoLetter(num) {
+            if (num >= 1 && num <= 15) return 'B';
+            if (num >= 16 && num <= 30) return 'I';
+            if (num >= 31 && num <= 45) return 'N';
+            if (num >= 46 && num <= 60) return 'G';
+            if (num >= 61 && num <= 75) return 'O';
+            return '';
+        }
+
+        function getLetterColorClass(letter) {
+            switch(letter) {
+                case 'B': return 'bg-blue-400';
+                case 'I': return 'bg-purple-400';
+                case 'N': return 'bg-amber-400';
+                case 'G': return 'bg-emerald-400';
+                case 'O': return 'bg-rose-400';
+                default: return 'bg-amber-400';
+            }
+        }
+
+        function renderCards() {
+            const container = document.getElementById('cards-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const currentDrawn = drawnByRound[activeRoundId] || [];
+
+            cards.forEach((card, cardIndex) => {
+                let totalNumbers = 0;
+                let markedCount = 0;
+                
+                const gridCopy = card.grid.map(row => {
+                    return row.map(num => {
+                        totalNumbers++;
+                        const isMarked = currentDrawn.includes(num);
+                        if (isMarked) markedCount++;
+                        return { num, isMarked };
+                    });
+                });
+
+                const missingCount = totalNumbers - markedCount;
+                const isWinner = missingCount === 0;
+                const isAlmostWinning = missingCount > 0 && missingCount < 5;
+
+                const cardDiv = document.createElement('div');
+                
+                let statusBorderClass = 'border-slate-800/80';
+                if (isWinner) {
+                    statusBorderClass = 'border-green-500 glow-green animate-pulse';
+                } else if (isAlmostWinning) {
+                    statusBorderClass = 'pulse-card-almost';
+                }
+
+                cardDiv.className = `bg-slate-900 border ${statusBorderClass} rounded-xl overflow-hidden shadow transition-all duration-300 relative`;
+
+                const deleteButton = card.isDefault 
+                    ? '' 
+                    : `<button onclick="confirmDeleteCard(${cardIndex})" class="absolute top-1.5 right-1.5 text-gray-500 hover:text-rose-400 transition text-sm">&times;</button>`;
+
+                cardDiv.innerHTML = `
+                    <div class="bg-slate-950/80 px-2.5 py-1.5 border-b border-slate-800/60 flex justify-between items-center">
+                        <div class="truncate max-w-[70%]">
+                            <div class="text-[7px] text-amber-500 font-extrabold tracking-wider uppercase">BINGÃO</div>
+                            <h4 class="font-bold text-[10px] text-yellow-300 leading-tight truncate">${card.owner}</h4>
+                        </div>
+                        <div class="text-right pr-2">
+                            <span class="text-[7px] text-gray-500 leading-none">Nº</span>
+                            <div class="font-black text-[9px] text-gray-200 leading-none">${card.id}</div>
+                        </div>
+                        ${deleteButton}
+                    </div>
+
+                    <div class="p-2">
+                        <div class="bg-[#0f0a24]/95 border border-amber-500/5 rounded-lg p-1.5">
+                            <div class="grid grid-cols-5 text-center text-[10px] font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-b from-yellow-300 to-amber-500 pb-0.5 border-b border-amber-500/10">
+                                <div>B</div>
+                                <div>I</div>
+                                <div>N</div>
+                                <div>G</div>
+                                <div>O</div>
+                            </div>
+
+                            <div class="grid grid-cols-5 gap-0.5 pt-1">
+                                ${gridCopy.map(row => {
+                                    return row.map(cell => {
+                                        return `
+                                            <div class="h-6 rounded font-black text-[9px] flex items-center justify-center transition-all ${
+                                                cell.isMarked 
+                                                    ? 'bg-gradient-to-br from-green-400 to-emerald-600 text-slate-950 scale-105 font-black shadow' 
+                                                    : 'bg-slate-900 text-gray-400 border border-slate-800/60'
+                                            }">
+                                                ${cell.num.toString().padStart(2, '0')}
+                                            </div>
+                                        `;
+                                    }).join('');
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Rodapé do Cartão Reduzido -->
+                        <div class="mt-1.5 flex items-center justify-between bg-slate-950/50 p-1 rounded-lg border border-slate-800/80">
+                            <div>
+                                <span class="text-[7px] text-gray-400 block leading-none">Marcados</span>
+                                <span class="font-bold text-[9px] text-yellow-500 leading-none">${markedCount}/${totalNumbers}</span>
+                            </div>
+                            <div class="text-right">
+                                ${isWinner 
+                                    ? `<span class="bg-green-500/10 text-green-400 border border-green-500/20 px-1 py-0.5 rounded text-[7px] font-black uppercase tracking-wider block animate-bounce">✨ BINGO! ✨</span>`
+                                    : isAlmostWinning 
+                                        ? `<span class="bg-orange-500/10 text-orange-400 border border-orange-500/20 px-1 py-0.5 rounded text-[7px] font-extrabold uppercase block leading-none">🔥 SÓ ${missingCount}!</span>`
+                                        : `<span class="font-bold text-[9px] text-amber-400 leading-none">Falta ${missingCount}</span>`
+                                }
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(cardDiv);
+            });
+        }
+
+        function renderBatidasSummary() {
+            const summaryContainer = document.getElementById('batidas-summary');
+            if (!summaryContainer) return;
+            summaryContainer.innerHTML = '';
+
+            BATIDAS.forEach(batida => {
+                const roundDrawn = drawnByRound[batida.id] || [];
+                let bestMissing = 99;
+
+                cards.forEach(card => {
+                    let missing = 0;
+                    card.grid.forEach(row => {
+                        row.forEach(num => {
+                            if (!roundDrawn.includes(num)) missing++;
+                        });
+                    });
+                    if (missing < bestMissing) {
+                        bestMissing = missing;
+                    }
+                });
+
+                const isWinner = bestMissing === 0;
+                const isAlmost = bestMissing > 0 && bestMissing < 5;
+
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between p-2 rounded-lg border transition-all ${
+                    isWinner 
+                        ? 'bg-green-950/25 border-green-500/30' 
+                        : isAlmost 
+                            ? 'bg-orange-950/20 border-orange-500/30' 
+                            : 'bg-slate-950/40 border-slate-800/80'
+                }`;
+
+                row.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <div class="w-4 h-4 rounded text-[10px] flex items-center justify-center transition-colors ${
+                            isWinner 
+                                ? 'bg-green-500 text-slate-950 font-black' 
+                                : isAlmost 
+                                    ? 'bg-orange-500 text-slate-950 font-black' 
+                                    : 'border border-slate-700 bg-slate-900 text-transparent'
+                        }">
+                            ✓
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-bold ${isWinner ? 'text-green-400' : isAlmost ? 'text-orange-400' : 'text-gray-300'}">${batida.label}</div>
+                            <div class="text-[8px] text-gray-500 leading-none">Marcados: ${roundDrawn.length}</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        ${isWinner 
+                            ? `<span class="text-[10px] font-black text-green-400 uppercase tracking-wider animate-pulse">GANHOU!</span>` 
+                            : isAlmost 
+                                ? `<span class="text-[10px] font-extrabold text-orange-455">FALTA ${bestMissing}</span>`
+                                : `<span class="text-[10px] font-semibold text-amber-500">Falta ${bestMissing} nº</span>`
+                        }
+                    </div>
+                `;
+
+                summaryContainer.appendChild(row);
+            });
+        }
+
+        function openAddCardModal() {
+            const modal = document.getElementById('add-card-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            document.getElementById('modal-card-id').value = '';
+            document.getElementById('modal-card-owner').value = '';
+            document.getElementById('modal-validation-error').classList.add('hidden');
+        }
+
+        function closeAddCardModal() {
+            const modal = document.getElementById('add-card-modal');
+            if (modal) modal.classList.add('hidden');
+            clearModalInputs();
+        }
+
+        function clearModalInputs() {
+            const inputs = document.querySelectorAll('.modal-grid-input');
+            inputs.forEach(input => input.value = '');
+        }
+
+        function saveNewCard() {
+            const owner = document.getElementById('modal-card-owner').value.trim() || 'Danilo Souza Almeida';
+            const id = document.getElementById('modal-card-id').value.trim() || 'Extra';
+            const inputs = document.querySelectorAll('.modal-grid-input');
+            
+            let hasError = false;
+            let rawNumbers = [];
+
+            inputs.forEach(input => {
+                const val = parseInt(input.value, 10);
+                if (isNaN(val) || val < 1 || val > 75) {
+                    hasError = true;
+                }
+                rawNumbers.push(val);
+            });
+
+            if (hasError || rawNumbers.length !== 20) {
+                document.getElementById('modal-validation-error').classList.remove('hidden');
+                return;
+            }
+
+            const newGrid = [
+                [rawNumbers[0], rawNumbers[1], rawNumbers[2], rawNumbers[3], rawNumbers[4]],
+                [rawNumbers[5], rawNumbers[6], rawNumbers[7], rawNumbers[8], rawNumbers[9]],
+                [rawNumbers[10], rawNumbers[11], rawNumbers[12], rawNumbers[13], rawNumbers[14]],
+                [rawNumbers[15], rawNumbers[16], rawNumbers[17], rawNumbers[18], rawNumbers[19]]
+            ];
+
+            cards.push({
+                id: id,
+                owner: owner,
+                isDefault: false,
+                grid: newGrid
+            });
+
+            saveToLocalStorage();
+            renderCards();
+            renderBatidasSummary();
+            closeAddCardModal();
+        }
+
+        function confirmDeleteCard(index) {
+            showCustomConfirm('Tem certeza de que deseja apagar esta cartela?', () => {
+                cards.splice(index, 1);
+                saveToLocalStorage();
+                renderCards();
+                renderBatidasSummary();
+            });
+        }
+
+        function playKeySound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(659.25, audioCtx.currentTime); // Som agradável de clique (Mi)
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                gainNode.gain.setValueAtTime(0.03, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.12);
+            } catch (e) { }
+        }
+
+        function playVictoryFanfare() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50];
+                
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + (idx * 0.12));
+                    
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    
+                    gain.gain.setValueAtTime(0.06, audioCtx.currentTime + (idx * 0.12));
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + (idx * 0.12) + 0.45);
+                    
+                    osc.start(audioCtx.currentTime + (idx * 0.12));
+                    osc.stop(audioCtx.currentTime + (idx * 0.12) + 0.5);
+                });
+            } catch (e) { }
+        }
+
+        let activeConfetti = false;
+        function triggerVictoryConfetti() {
+            if (activeConfetti) return;
+            activeConfetti = true;
+            playVictoryFanfare();
+
+            const canvas = document.getElementById('confetti-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let animationFrameId;
+
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#f43f5e', '#ffffff'];
+            const particles = [];
+
+            for (let i = 0; i < 180; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    size: Math.random() * 7 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speed: Math.random() * 5 + 3,
+                    angle: Math.random() * 2 * Math.PI,
+                    rotationSpeed: Math.random() * 0.2 - 0.1
+                });
+            }
+
+            let startTimestamp = null;
+            function updateConfetti(timestamp) {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const elapsed = timestamp - startTimestamp;
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                particles.forEach(p => {
+                    p.y += p.speed;
+                    p.x += Math.sin(p.angle) * 1.5;
+                    p.angle += p.rotationSpeed;
+
+                    if (p.y > canvas.height) {
+                        p.y = -20;
+                        p.x = Math.random() * canvas.width;
+                    }
+
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, 2 * Math.PI);
+                    ctx.fill();
+                });
+
+                if (elapsed < 6000) {
+                    animationFrameId = requestAnimationFrame(updateConfetti);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    activeConfetti = false;
+                }
+            }
+
+            requestAnimationFrame(updateConfetti);
+
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+        }
+
+        let lastAnnouncedWinner = "";
+        function checkAllCardsForWin() {
+            const currentDrawn = drawnByRound[activeRoundId] || [];
+            let hasNewWinner = false;
+
+            cards.forEach(card => {
+                let missing = 0;
+                card.grid.forEach(row => {
+                    row.forEach(num => {
+                        if (!currentDrawn.includes(num)) missing++;
+                    });
+                });
+
+                if (missing === 0) {
+                    hasNewWinner = true;
+                    if (lastAnnouncedWinner !== card.id) {
+                        lastAnnouncedWinner = card.id;
+                        triggerVictoryConfetti();
+                    }
+                }
+            });
+
+            if (!hasNewWinner) {
+                lastAnnouncedWinner = "";
+            }
+        }
+    </script>
+</body>
+</html>
